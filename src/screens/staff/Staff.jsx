@@ -1,3 +1,4 @@
+import { AppLockSwitch } from '../../components/AppLock';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CheckCircle2, Circle, Ruler, LogOut, Wallet, Scissors } from 'lucide-react';
@@ -77,6 +78,7 @@ export function StaffTask() {
 }
 
 export function StaffMe() {
+  const session = useStore((s) => s.session);
   const me = useStore((s) => s.me);
   const shop = useStore((s) => s.shop);
   const tasks = useStore((s) => s.tasks);
@@ -90,7 +92,7 @@ export function StaffMe() {
         <Stat label="Owed to you" value={money(owedTo(tasks, me.user_id), shop?.currency)} sub="Finished, not yet paid" icon={Wallet} tone="amber" />
         <Stat label="Paid so far" value={money(paid, shop?.currency)} sub={`${mine.filter((t) => t.done_at).length} pieces finished`} icon={Wallet} tone="green" />
       </div>
-      <Card className="px-4"><Toggle label="Dark mode" checked={!!prefs.dark} onChange={(v) => setPrefs({ dark: v })} /></Card>
+      <Card className="px-4"><Toggle label="Dark mode" checked={!!prefs.dark} onChange={(v) => setPrefs({ dark: v })} /><AppLockSwitch user={session ? { id: session.userId } : null} appName="StitchBook" /></Card>
       <Card className={cx('flex items-center justify-between p-4')}>
         <div><p className="font-semibold">{me.name}</p><p className="text-sm text-stone-500">{me.phone}</p></div>
         <Button variant="outline" onClick={() => confirm('Sign out?') && signOut()}><LogOut className="h-4 w-4" />Sign out</Button>

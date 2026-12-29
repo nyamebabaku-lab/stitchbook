@@ -1,3 +1,4 @@
+import { AppLock } from './components/AppLock';
 import { useEffect } from 'react';
 import { HashRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { Home as HomeIcon, Shirt, Users, CalendarDays, Wallet, UsersRound, Scissors, Settings as SettingsIcon, Wand2, User, ScanLine, ShoppingBag, Ruler } from 'lucide-react';
@@ -151,6 +152,21 @@ function Main() {
   );
 }
 
+function Locked() {
+  const hydrated = useStore((s) => s.hydrated);
+  const session = useStore((s) => s.session);
+  const me = useStore((s) => s.me);
+  return (
+    <AppLock user={!hydrated ? undefined : session ? { id: session.userId, name: me?.name } : null} appName={APP_ROLE === 'staff' ? 'StitchBook Staff' : 'StitchBook Pro'} color="#0b0b0b" secret="password" onSignOut={async () => {
+        const n = useStore.getState().outbox.length;
+        if (n && !confirm(`${n} change(s) haven't reached the server yet. Sign out anyway? They will be lost.`)) return;
+        await signOut();
+      }}>
+      <Main />
+    </AppLock>
+  );
+}
+
 export default function App() {
   const dark = useStore((s) => s.prefs.dark);
   useEffect(() => {
@@ -163,7 +179,7 @@ export default function App() {
         <Route path="/t/:token" element={<Track />} />
         <Route path="/g/:token" element={<GroupJoin />} />
         <Route path="/s/:token" element={<ShopPage />} />
-        <Route path="*" element={<Main />} />
+        <Route path="*" element={<Locked />} />
       </Routes>
       <Toasts />
     </HashRouter>

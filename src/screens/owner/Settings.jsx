@@ -1,3 +1,4 @@
+import { AppLockSwitch } from '../../components/AppLock';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Store, CreditCard, Moon, LogOut, ChevronRight, Check, Sparkles } from 'lucide-react';
@@ -12,6 +13,7 @@ import { toast } from '../../components/toast';
 export function Settings() {
   const shop = useStore((s) => s.shop);
   const me = useStore((s) => s.me);
+  const session = useStore((s) => s.session);
   const prefs = useStore((s) => s.prefs);
   const [f, setF] = useState({ name: shop.name, phone: shop.phone, address: shop.address, momo: shop.momo, per_day: String(shop.per_day), tag_prefix: shop.tag_prefix, markup: String(shop.markup ?? 50) });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -50,6 +52,7 @@ export function Settings() {
       </Card>
       <Card className="px-4">
         <Toggle label="Dark mode" sub="Easier on the eyes at night" checked={!!prefs.dark} onChange={(v) => setPrefs({ dark: v })} />
+        <AppLockSwitch user={session ? { id: session.userId } : null} appName="StitchBook" />
       </Card>
       <Card className="flex items-center justify-between p-4">
         <div><p className="font-semibold">{me.name}</p><p className="text-sm text-stone-500">{me.phone}</p></div>
